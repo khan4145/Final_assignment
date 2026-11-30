@@ -52,3 +52,27 @@ qtcreator-*
 # Catkin custom files
 CATKIN_IGNORE
 
+
+# ROS 2 build output
+build/
+install/
+log/
+
+# ROS 2 bag files (submit separately)
+bags/
+*.db3
+*.mcap
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Local backup files
+*.backup*
+*_backup.py
+*before_safe.py
+*before_3mps.py
+
+# Generated graph exports
+frames_*.gv
+frames_*.pdf

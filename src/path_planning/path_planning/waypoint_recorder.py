@@ -1,67 +1,98 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+import os
+import csv
+import math
+
 import rclpy
 from rclpy.node import Node
-import os
-import numpy as np
-import pandas as pd
 from nav_msgs.msg import Odometry
-from tf_transformations import euler_from_quaternion
+
 
 class WaypointsLogger(Node):
     def __init__(self):
-        # Initialize the node
         super().__init__('waypoints_logger')
 
-        # Configure the output file path
-        self.filename = ""  # Define file path for saving waypoints
+        self.filename = os.path.expanduser(
+            '~/F1Tenth-Repository/src/waypoints/catalunya_path.csv'
+        )
 
-        # Initialize the DataFrame to store waypoints
-        self.waypoints_df = pd.DataFrame(columns=['x', 'y', 'w'])
-
-        # Last recorded position (used to compare movements)
+        self.odom_topic = '/ego_racecar/odom'
+        self.min_distance = 0.15
         self.last_position = None
-        self.min_distance = 0.05  # Minimum distance to register a new waypoint (in meters)
+        self.waypoints = []
 
-        # Define the odometry topic to listen to
-        self.odom_topic = ""  # Define the odometry topic here
-        self.create_subscription(Odometry, self.odom_topic, self.save_waypoint, 10)
+        self.create_subscription(
+            Odometry,
+            self.odom_topic,
+            self.save_waypoint,
+            10
+        )
 
-    def save_waypoint(self, data):
-        """
-        Callback function to save x, y, and w (orientation) from the robot.
-        You should implement logic to save the waypoint under certain conditions.
-        """
-        pass  # Implement saving the waypoint here
+        self.get_logger().info(
+            'Catalunya waypoint recorder started. Waiting for odometry...'
+        )
 
     def has_moved_significantly(self, x, y):
-        """
-        Check if the robot has moved significantly (i.e., beyond the minimum distance).
-        Implement logic to calculate the distance between the current and last position.
-        """
-        pass  # Implement distance check here
+        if self.last_position is None:
+            return True
+
+        dx = x - self.last_position[0]
+        dy = y - self.last_position[1]
+
+        return math.sqrt(dx * dx + dy * dy) >= self.min_distance
+
+    def save_waypoint(self, data):
+        x = data.pose.pose.position.x
+        y = data.pose.pose.position.y
+
+        q = data.pose.pose.orientation
+
+        yaw = math.atan2(
+            2.0 * (q.w * q.z + q.x * q.y),
+            1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+        )
+
+        if self.has_moved_significantly(x, y):
+            self.waypoints.append([x, y, yaw])
+            self.last_position = (x, y)
+
+            if len(self.waypoints) % 100 == 0:
+                self.get_logger().info(
+                    f'Waypoints recorded: {len(self.waypoints)}'
+                )
 
     def save_to_file(self):
-        """
-        Save the waypoints DataFrame to a CSV file.
-        Implement logic to save the waypoints to a file when the node shuts down.
-        """
-        pass  # Implement saving to CSV here
+        if not self.waypoints:
+            self.get_logger().warning('No waypoints recorded. CSV not created.')
+            return
+
+        os.makedirs(os.path.dirname(self.filename), exist_ok=True)
+
+        with open(self.filename, 'w', newline='') as file:
+            writer = csv.writer(file)
+            writer.writerow(['x', 'y', 'w'])
+            writer.writerows(self.waypoints)
+
+        self.get_logger().info(
+            f'Saved {len(self.waypoints)} waypoints to {self.filename}'
+        )
+
 
 def main(args=None):
     rclpy.init(args=args)
     node = WaypointsLogger()
 
     try:
-        # Run the main ROS loop to process callbacks
         rclpy.spin(node)
     except KeyboardInterrupt:
         pass
     finally:
-        # Ensure to save the waypoints when shutting down
         node.save_to_file()
+        node.destroy_node()
         rclpy.shutdown()
+
 
 if __name__ == '__main__':
     main()
