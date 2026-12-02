@@ -8,6 +8,20 @@ The F1TENTH simulator for ROS 2 is a simulation environment designed to test con
 - Supports 1 or 2 vehicles simultaneously.
 - For a Spanish version of this file, click [here](README_es.md).
 
+## ROS 2 Bag File (Google Drive)
+
+The ROS 2 bag file (`catalunya_3mps_run.zip`, ~1.4 GB compressed / 5.2 GB extracted, containing `catalunya_3mps_run_0.db3` and `metadata.yaml`) is hosted on Google Drive because it exceeds GitHub's 100 MB file size limit:
+
+- **Download `catalunya_3mps_run.zip`:** https://drive.google.com/file/d/1NCwgbym2wFR30BdsQqQ0-yRkcbLJM-Jc/view?usp=drivesdk
+- **Google Drive `bags` folder:** https://drive.google.com/drive/folders/1gLgnOKEW3CPsDL02JBPdaIQXjei0DMZF?usp=drive_link
+
+To extract and replay locally:
+
+```bash
+unzip catalunya_3mps_run.zip
+ros2 bag play bags/catalunya_3mps_run
+```
+
 ## 1. Simulator Installation
 
 ### 1.1 Install Dependencies and Simulator
