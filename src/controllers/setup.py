@@ -19,7 +19,7 @@ setup(
     license='TODO: License declaration',
     tests_require=['pytest'],
     entry_points={
-        'console_scripts': [
+        'console_scripts': ['pid_controller_node = controllers.pid_controller_node:main',
             'ttc_node = controllers.ttc_node:main',
             'pid_node = controllers.pid_node:main',
             'gap_node = controllers.gap_node:main',
