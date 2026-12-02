@@ -324,3 +324,21 @@ To move the vehicle in the simulator, use the following keys:
 - `.`: to move backward and to the right
 
 https://github.com/user-attachments/assets/1961d6bf-369a-4c58-9654-8d4c7cdefe19
+
+---
+
+## ROS Bag Recordings
+
+All ROS 2 bag recordings for the Catalunya F1TENTH project are available here:
+
+**[Download ROS Bag Recordings – Google Drive](https://drive.google.com/drive/folders/1gLgnOKEW3CPsDL02JBPdaIQXjei0DMZF?usp=drive_link)**
+
+The folder contains recorded simulation data and metadata.
+
+### Inspect and replay
+
+```bash
+ros2 bag info <bag_folder>
+ros2 bag play <bag_folder>
+```
+

@@ -76,3 +76,31 @@ __pycache__/
 # Generated graph exports
 frames_*.gv
 frames_*.pdf
+
+# Local backup files
+*.backup
+*.backup_*
+*_backup.py
+*_before_*.py
+
+# ROS bag recordings (stored on Google Drive)
+bags/
+*.db3
+*.mcap
+*_backup.*
+
+# ROS bags (download from Google Drive)
+bags/
+*.db3
+*.mcap
+
+# ROS build files
+build/
+install/
+log/
+__pycache__/
+*.pyc
+
+# Local backups
+*.backup*
+*.bak

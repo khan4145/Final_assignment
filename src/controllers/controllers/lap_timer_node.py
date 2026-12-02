@@ -39,6 +39,7 @@ class LapTimer(Node):
 
         self.finish_radius = 2.5
         self.minimum_lap_distance = 30.0
+        self.max_lap_time = 40.0
 
         self.get_logger().info(
             'Lap timer started. Waiting for odometry and collision status.'
@@ -111,16 +112,26 @@ class LapTimer(Node):
             and distance_to_start <= self.finish_radius
         ):
             lap_time = now - self.last_crossing
-            self.lap_count += 1
 
-            if self.fastest_lap is None or lap_time < self.fastest_lap:
-                self.fastest_lap = lap_time
+            if lap_time >= self.max_lap_time:
+                self.lap_count = 0
+                self.fastest_lap = None
+                self.success_reported = False
+                self.get_logger().warning(
+                    f'LAP TOO SLOW: {lap_time:.2f}s (limit: '
+                    f'{self.max_lap_time:.2f}s). Consecutive lap count reset.'
+                )
+            else:
+                self.lap_count += 1
 
-            self.get_logger().info(
-                f'CLEAN LAP {self.lap_count}/10 | '
-                f'Time: {lap_time:.2f} seconds | '
-                f'Fastest: {self.fastest_lap:.2f} seconds'
-            )
+                if self.fastest_lap is None or lap_time < self.fastest_lap:
+                    self.fastest_lap = lap_time
+
+                self.get_logger().info(
+                    f'CLEAN LAP {self.lap_count}/10 | '
+                    f'Time: {lap_time:.2f} seconds | '
+                    f'Fastest: {self.fastest_lap:.2f} seconds'
+                )
 
             self.last_crossing = now
             self.path_distance = 0.0

@@ -21,6 +21,7 @@
 # SOFTWARE.
 
 import rclpy
+from std_msgs.msg import Bool
 from rclpy.node import Node
 
 from sensor_msgs.msg import LaserScan
@@ -144,6 +145,7 @@ class GymBridge(Node):
         # publishers
         self.ego_scan_pub = self.create_publisher(LaserScan, ego_scan_topic, 10)
         self.ego_odom_pub = self.create_publisher(Odometry, ego_odom_topic, 10)
+        self.ego_collision_pub = self.create_publisher(Bool, '/ego_collision', 10)
         self.ego_drive_published = False
         if num_agents == 2:
             self.opp_scan_pub = self.create_publisher(LaserScan, opp_scan_topic, 10)
@@ -287,6 +289,10 @@ class GymBridge(Node):
         self.ego_speed[0] = self.obs['linear_vels_x'][0]
         self.ego_speed[1] = self.obs['linear_vels_y'][0]
         self.ego_speed[2] = self.obs['ang_vels_z'][0]
+        self.ego_collision = bool(self.obs['collisions'][0])
+        collision_msg = Bool()
+        collision_msg.data = self.ego_collision
+        self.ego_collision_pub.publish(collision_msg)
 
         
 

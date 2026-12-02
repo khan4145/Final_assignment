@@ -18,8 +18,11 @@ class PIDController(Node):
 
         self.declare_parameter(
             'path_file',
-            os.path.expanduser(
-                '~/autodrive_ws/full_track/full_track.csv'
+            os.path.abspath(
+                os.path.join(
+                    os.path.dirname(__file__),
+                    '../../waypoints/Catalunya_full_track.csv'
+                )
             )
         )
         self.declare_parameter('lookahead', 1.0)
