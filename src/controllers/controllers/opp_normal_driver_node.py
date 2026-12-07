@@ -52,12 +52,14 @@ class OppNormalDriverNode(Node):
         self.declare_parameter('max_steering', 0.4189)
         self.declare_parameter('straight_speed', 2.8)
         self.declare_parameter('corner_speed', 2.2)
+        self.declare_parameter('control_period', 0.02)
 
         self.lookahead = float(self.get_parameter('lookahead').value)
         self.wheelbase = float(self.get_parameter('wheelbase').value)
         self.max_steering = float(self.get_parameter('max_steering').value)
         self.straight_speed = float(self.get_parameter('straight_speed').value)
         self.corner_speed = float(self.get_parameter('corner_speed').value)
+        control_period = max(0.004, float(self.get_parameter('control_period').value))
 
         path_file = self.get_parameter('path_file').value
         self.path = self._load_path(path_file)
@@ -76,7 +78,7 @@ class OppNormalDriverNode(Node):
             LaserScan, '/opp_scan', self.scan_callback, 10
         )
 
-        self.timer = self.create_timer(0.02, self.control_loop)
+        self.timer = self.create_timer(control_period, self.control_loop)
         self.get_logger().info(
             f'Opp normal driver started with {self.n_pts} waypoints '
             f'(speed={self.straight_speed:.1f}/{self.corner_speed:.1f} m/s)'

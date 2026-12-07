@@ -21,14 +21,23 @@
 # SOFTWARE.
 
 from launch import LaunchDescription
+from launch.actions import DeclareLaunchArgument
+from launch.substitutions import Command, LaunchConfiguration
 from launch_ros.actions import Node
-from launch.substitutions import Command
+from launch_ros.parameter_descriptions import ParameterValue
 from ament_index_python.packages import get_package_share_directory
 import os
 import yaml
 
 def generate_launch_description():
     ld = LaunchDescription()
+    sim_speedup_arg = DeclareLaunchArgument(
+        'sim_speedup',
+        default_value='1.0',
+        description='Simulation clock speedup factor (e.g. 3.5 for fast live video)'
+    )
+    ld.add_action(sim_speedup_arg)
+    sim_speedup = LaunchConfiguration('sim_speedup')
     config = os.path.join(
         get_package_share_directory('f1tenth_gym_ros'),
         'config',
@@ -42,7 +51,7 @@ def generate_launch_description():
         package='f1tenth_gym_ros',
         executable='gym_bridge',
         name='bridge',
-        parameters=[config]
+        parameters=[config, {'sim_speedup': ParameterValue(sim_speedup, value_type=float)}]
     )
     rviz_node = Node(
         package='rviz2',

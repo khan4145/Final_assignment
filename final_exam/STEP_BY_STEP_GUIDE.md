@@ -27,6 +27,16 @@ Wait until `SUCCESS: 10 consecutive laps completed without a detected collision!
 
 ---
 
+## Option A2 — Fast 5-Minute Live Video Run (RViz2 + Visible Lap Recorder @ 3.8x)
+Start your screen recorder (`Ctrl+Alt+Shift+R`, OBS, or Zoom) and run:
+```bash
+cd ~/F1Tenth-Repository
+./final_exam/run_live_fast_video.sh
+```
+This opens **RViz2** and a visible **Lap Recorder terminal** side-by-side at `3.8x` live simulation speed so all **10 clean laps finish in ~4.5–5 minutes**.
+
+---
+
 ## Option B — Step-by-Step Manual Terminals
 
 ### Step 1: Build Workspace (Terminal 1)

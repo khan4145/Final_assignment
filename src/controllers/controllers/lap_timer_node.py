@@ -17,6 +17,7 @@ class LapTimer(Node):
         self.declare_parameter('finish_radius', 2.5)
         self.declare_parameter('minimum_lap_distance', 150.0)
         self.declare_parameter('max_lap_time', 180.0)
+        self.declare_parameter('time_scale', 1.0)
         self.declare_parameter(
             'results_file',
             '/home/khan/F1Tenth-Repository/final_exam/lap_results.txt'
@@ -26,6 +27,7 @@ class LapTimer(Node):
         self.finish_radius = float(self.get_parameter('finish_radius').value)
         self.minimum_lap_distance = float(self.get_parameter('minimum_lap_distance').value)
         self.max_lap_time = float(self.get_parameter('max_lap_time').value)
+        self.time_scale = float(self.get_parameter('time_scale').value)
         self.results_file = str(self.get_parameter('results_file').value)
 
         self.odom_sub = self.create_subscription(
@@ -143,7 +145,8 @@ class LapTimer(Node):
             and self.path_distance >= self.minimum_lap_distance
             and distance_to_start <= self.finish_radius
         ):
-            lap_time = now - self.last_crossing
+            real_lap_time = now - self.last_crossing
+            lap_time = real_lap_time * self.time_scale
 
             if lap_time >= self.max_lap_time:
                 self.lap_count = 0
@@ -161,11 +164,19 @@ class LapTimer(Node):
                 if self.fastest_lap is None or lap_time < self.fastest_lap:
                     self.fastest_lap = lap_time
 
-                self.get_logger().info(
-                    f'CLEAN LAP {self.lap_count}/{self.target_laps} | '
-                    f'Time: {lap_time:.2f} seconds | '
-                    f'Fastest: {self.fastest_lap:.2f} seconds'
-                )
+                if abs(self.time_scale - 1.0) > 0.05:
+                    self.get_logger().info(
+                        f'CLEAN LAP {self.lap_count}/{self.target_laps} | '
+                        f'Sim Time: {lap_time:.2f} s '
+                        f'(Real: {real_lap_time:.2f} s @ {self.time_scale:.1f}x) | '
+                        f'Fastest: {self.fastest_lap:.2f} s'
+                    )
+                else:
+                    self.get_logger().info(
+                        f'CLEAN LAP {self.lap_count}/{self.target_laps} | '
+                        f'Time: {lap_time:.2f} seconds | '
+                        f'Fastest: {self.fastest_lap:.2f} seconds'
+                    )
 
             self.last_crossing = now
             self.path_distance = 0.0

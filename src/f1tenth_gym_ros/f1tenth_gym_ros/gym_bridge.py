@@ -73,6 +73,7 @@ class GymBridge(Node):
         self.declare_parameter('stheta1', 0.0)  # Tipo 'float' con valor predeterminado
 
         self.declare_parameter('kb_teleop', False)  # Tipo 'bool' con valor predeterminado
+        self.declare_parameter('sim_speedup', 1.0)
 
 
 
@@ -134,10 +135,14 @@ class GymBridge(Node):
             self.obs, _ , self.done, _ = self.env.reset(np.array([[sx, sy, stheta]]))
             self.ego_scan = list(self.obs['scans'][0])
 
+        speedup = max(0.5, min(5.0, float(self.get_parameter('sim_speedup').value)))
+        drive_period = 0.01 / speedup
+        pub_period = 0.004 if speedup <= 1.0 else 0.006
+
         # sim physical step timer
-        self.drive_timer = self.create_timer(0.01, self.drive_timer_callback)
+        self.drive_timer = self.create_timer(drive_period, self.drive_timer_callback)
         # topic publishing timer
-        self.timer = self.create_timer(0.004, self.timer_callback)
+        self.timer = self.create_timer(pub_period, self.timer_callback)
 
         # transform broadcaster
         self.br = TransformBroadcaster(self)
